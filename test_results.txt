@@ -44,8 +44,18 @@ test_reopen (test_incidents.TestIncidentEngine.test_reopen) ... ok
 test_resolve (test_incidents.TestIncidentEngine.test_resolve) ... ok
 test_summary (test_incidents.TestIncidentEngine.test_summary) ... ok
 test_unique (test_incidents.TestIncidentEngine.test_unique) ... ok
+test_admin_csv (test_reports.TestReports.test_admin_csv) ... ok
+test_admin_pdf (test_reports.TestReports.test_admin_pdf) ... ok
+test_csv_formula_guard (test_reports.TestReports.test_csv_formula_guard) ... ok
+test_csv_metadata (test_reports.TestReports.test_csv_metadata) ... ok
+test_employee_denied (test_reports.TestReports.test_employee_denied) ... ok
+test_guest_denied (test_reports.TestReports.test_guest_denied) ... ok
+test_live_metadata (test_reports.TestReports.test_live_metadata) ... ok
+test_pdf_valid (test_reports.TestReports.test_pdf_valid) ... ok
+test_persistence_unchanged (test_reports.TestReports.test_persistence_unchanged) ... ok
+test_redaction (test_reports.TestReports.test_redaction) ... ok
 
 ----------------------------------------------------------------------
-Ran 44 tests in 0.200s
+Ran 54 tests in 0.279s
 
 OK

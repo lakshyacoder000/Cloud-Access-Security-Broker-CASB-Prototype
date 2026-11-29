@@ -9,3 +9,6 @@ data/*.db-journal
 *.bak
 
 data/*.db-*
+# CloudShield generated reports
+cloudshield-security-assessment*.pdf
+cloudshield-incidents*.csv

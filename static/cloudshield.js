@@ -173,6 +173,7 @@
         );
 
         addLink(sidebar, "Incident Response", "/incident-dashboard", "!", true);
+        addLink(sidebar, "Security Reports", "/report-dashboard", "▤", true);
         const links = [
             ["Cloud Posture", sections.posture, "☁"],
             ["Compliance", sections.compliance, "✓"],

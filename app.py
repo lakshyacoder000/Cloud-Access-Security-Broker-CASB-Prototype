@@ -457,6 +457,13 @@ install_dlp(
     alert=alert,
 )
 
+# CLOUDSHIELD_MILESTONE5
+from ml_engine import detector as _report_detector
+from report_integration import install_reports
+install_reports(app, admin_required, current_user, log, FILES, LOGS, ALERTS,
+                incident_store, _report_detector.evaluate, dashboard, scan)
+# END_CLOUDSHIELD_MILESTONE5
+
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
