@@ -1,0 +1,31 @@
+test_activity_tracking (test_ai.TestCASBAI.test_activity_tracking) ... ok
+test_high_risk_behavior (test_ai.TestCASBAI.test_high_risk_behavior) ... ok
+test_hybrid_improvement (test_ai.TestCASBAI.test_hybrid_improvement) ... ok
+test_locked_account (test_ai.TestCASBAI.test_locked_account) ... ok
+test_model_evaluation (test_ai.TestCASBAI.test_model_evaluation) ... ok
+test_model_prediction (test_ai.TestCASBAI.test_model_prediction) ... ok
+test_normal_behavior (test_ai.TestCASBAI.test_normal_behavior) ... ok
+test_risk_score_limit (test_ai.TestCASBAI.test_risk_score_limit) ... ok
+test_user_activity_isolation (test_ai.TestCASBAI.test_user_activity_isolation) ... ok
+test_aadhaar_checksum (test_dlp.TestAdvancedDLP.test_aadhaar_checksum) ... ok
+test_api_key_detection (test_dlp.TestAdvancedDLP.test_api_key_detection) ... ok
+test_blank_pdf_rejected (test_dlp.TestAdvancedDLP.test_blank_pdf_rejected) ... ok
+test_confidential_csv (test_dlp.TestAdvancedDLP.test_confidential_csv) ... ok
+test_docx_extraction (test_dlp.TestAdvancedDLP.test_docx_extraction) ... ok
+test_docx_table_extraction (test_dlp.TestAdvancedDLP.test_docx_table_extraction) ... ok
+test_empty_document (test_dlp.TestAdvancedDLP.test_empty_document) ... ok
+test_file_size_limit (test_dlp.TestAdvancedDLP.test_file_size_limit) ... ok
+test_invalid_credit_card (test_dlp.TestAdvancedDLP.test_invalid_credit_card) ... ok
+test_invalid_pdf (test_dlp.TestAdvancedDLP.test_invalid_pdf) ... invalid pdf header: b'This '
+EOF marker not found
+ok
+test_normal_document (test_dlp.TestAdvancedDLP.test_normal_document) ... ok
+test_pan_detection (test_dlp.TestAdvancedDLP.test_pan_detection) ... ok
+test_unsupported_extension (test_dlp.TestAdvancedDLP.test_unsupported_extension) ... ok
+test_valid_credit_card (test_dlp.TestAdvancedDLP.test_valid_credit_card) ... ok
+test_verhoeff_checksum (test_dlp.TestAdvancedDLP.test_verhoeff_checksum) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.193s
+
+OK

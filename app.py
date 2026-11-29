@@ -12,6 +12,9 @@ import time
 import uuid
 from datetime import datetime
 from functools import wraps
+from dlp_integration import install_dlp
+from flask import send_file
+from io import BytesIO
 
 from flask import Flask, jsonify, render_template, request, session
 from ai_integration import install_ai, record_event
@@ -308,7 +311,23 @@ def download(fid):
     if f["label"] == "Confidential" and USERS[u]["role"] == "external":
         alert("medium", u, f"External user {u} downloaded confidential file {f['name']}")
     log(u, "DOWNLOAD", f["name"], "ALLOWED")
-    return jsonify(name=f["name"], content=f["content"])
+    if "raw_bytes" in f and request.args.get("raw") == "1":
+        response = send_file(
+            BytesIO(f["raw_bytes"]),
+            as_attachment=True,
+            download_name=f["name"],
+            mimetype="application/octet-stream",
+        )
+
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+
+        return response
+
+    return jsonify(
+        name=f["name"],
+        content=f["content"]
+    )
 
 
 # ----------------------------- ADMIN: posture / compliance -------------------
@@ -407,5 +426,26 @@ install_ai(
     alert=alert,
 )
 
+install_dlp(
+    app=app,
+    users=USERS,
+    files=FILES,
+    locked=LOCKED,
+    current_user=current_user,
+    login_required=login_required,
+    can_view=can_view,
+    add_file=add_file,
+    file_view=file_view,
+    dlp_scan=dlp_scan,
+    is_sensitive=is_sensitive,
+    is_malware=is_malware,
+    log=log,
+    alert=alert,
+)
+
 if __name__ == "__main__":
-    app.run(debug=False, port=5000)
+    app.run(
+        host="127.0.0.1",
+        port=5001,
+        debug=False
+    )
