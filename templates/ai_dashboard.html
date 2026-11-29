@@ -2,6 +2,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="{{ url_for('static', filename='cloudshield-security.js') }}"></script>
+
 <meta charset="UTF-8">
 <meta name="viewport"
       content="width=device-width, initial-scale=1">
@@ -221,7 +223,7 @@ footer {
         using synthetic test data.
     </p>
 
-    <button onclick="evaluateModel()">
+    <button data-cs-click="click_17">
         Run Model Evaluation
     </button>
 
@@ -251,7 +253,7 @@ footer {
     CASB security rules.
 </footer>
 
-<script>
+<script nonce="{{ cs_nonce }}">
 
 function riskColor(score) {
     if (score >= 80) return "#ef4444";

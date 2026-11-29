@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="{{ url_for('static', filename='cloudshield-security.js') }}"></script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CASB Prototype</title>
@@ -52,7 +54,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-
 <body>
 <header>
   <div><h1>CASB Prototype</h1><small>Cloud Access Security Broker - monitor, control, protect</small></div>
-  <div id="who" class="row hidden"><span id="whoTxt"></span><button class="ghost" onclick="logout()">Logout</button></div>
+  <div id="who" class="row hidden"><span id="whoTxt"></span><button class="ghost" data-cs-click="click_0">Logout</button></div>
 </header>
 
 <main>
@@ -62,14 +64,14 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-
   <div class="row">
     <input id="u" placeholder="username" autocomplete="off">
     <input id="p" type="password" placeholder="password">
-    <button onclick="login()">Login</button>
+    <button data-cs-click="click_1">Login</button>
   </div>
   <p class="mut">Demo users (tap to fill):</p>
   <div class="row">
-    <button class="ghost" onclick="fill('admin','Admin@123')">admin</button>
-    <button class="ghost" onclick="fill('alice','Alice@2024!')">alice (employee)</button>
-    <button class="ghost" onclick="fill('bob','bob123')">bob (weak password)</button>
-    <button class="ghost" onclick="fill('vendor','Vendor@789')">vendor (external)</button>
+    <button class="ghost" data-cs-click="click_2">admin</button>
+    <button class="ghost" data-cs-click="click_3">alice (employee)</button>
+    <button class="ghost" data-cs-click="click_4">bob (weak password)</button>
+    <button class="ghost" data-cs-click="click_5">vendor (external)</button>
   </div>
   <div id="loginMsg" class="msg"></div>
 </section>
@@ -82,16 +84,16 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-
     <div class="row" style="margin-bottom:8px">
       <input id="fname" placeholder="file name" value="notes.txt">
       <select id="fvis"><option value="private">private</option><option value="internal">internal</option><option value="public">public link</option></select>
-      <button onclick="upload()">Upload</button>
+      <button data-cs-click="click_6">Upload</button>
     </div>
     <textarea id="fcontent" placeholder="file content"></textarea>
     <p class="mut">Quick demo files:</p>
     <div class="row">
-      <button class="ghost" onclick="preset('customers_backup.csv','name,card\nAmit,4111 1111 1111 1111\nSara,5500 0000 0000 0004','public')">Customer cards + public</button>
-      <button class="ghost" onclick="preset('kyc.txt','Aadhaar: 1234 5678 9012  PAN: ABCDE1234F','private')">KYC data (private)</button>
-      <button class="ghost" onclick="preset('config.txt','api_key = sk_live_9f8e7d6c5b','public')">API key + public</button>
-      <button class="ghost" onclick="preset('invoice.exe','MZ...binary','private')">.exe file</button>
-      <button class="ghost" onclick="preset('test.txt','X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*','private')">EICAR malware</button>
+      <button class="ghost" data-cs-click="click_7">Customer cards + public</button>
+      <button class="ghost" data-cs-click="click_8">KYC data (private)</button>
+      <button class="ghost" data-cs-click="click_9">API key + public</button>
+      <button class="ghost" data-cs-click="click_10">.exe file</button>
+      <button class="ghost" data-cs-click="click_11">EICAR malware</button>
     </div>
     <div id="upMsg" class="msg"></div>
   </section>
@@ -106,8 +108,8 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-
     <h2>Attack simulator</h2>
     <p class="mut">Ye buttons attacks simulate karte hain taaki CASB ka response dikhe.</p>
     <div class="row">
-      <button class="danger" onclick="bruteForce()">Brute-force login (on alice)</button>
-      <button class="danger" onclick="massDownload()">Mass download</button>
+      <button class="danger" data-cs-click="click_12">Brute-force login (on alice)</button>
+      <button class="danger" data-cs-click="click_13">Mass download</button>
     </div>
     <div id="simMsg" class="msg"></div>
   </section>
@@ -116,13 +118,13 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-
   <div id="admin" class="hidden" style="display:grid;gap:16px">
     <section class="card">
       <div class="row" style="justify-content:space-between"><h2>Security dashboard</h2>
-        <div class="row"><button class="ghost" onclick="refresh()">Refresh</button><button class="ghost" onclick="resetDemo()">Reset demo</button></div></div>
+        <div class="row"><button class="ghost" data-cs-click="click_14">Refresh</button><button class="ghost" data-cs-click="click_15">Reset demo</button></div></div>
       <div class="stats" id="stats"></div>
     </section>
     <div class="grid">
       <section class="card">
         <h2>Cloud posture scan</h2>
-        <button onclick="scan()">Run scan</button>
+        <button data-cs-click="click_16">Run scan</button>
         <div id="scan" class="mut" style="margin-top:10px">Run a scan to find risky settings.</div>
       </section>
       <section class="card">
@@ -136,7 +138,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-
 </div>
 </main>
 
-<script>
+<script nonce="{{ cs_nonce }}">
 let ME=null, timer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -172,9 +174,9 @@ async function loadFiles(){
     <span class="tag ${f.visibility==='public'?'medium':'low'}">${f.visibility}</span>
     <div class="mut">owner: ${esc(f.owner)} | shared with: ${f.shared_with.join(', ')||'-'} | DLP: ${f.findings.map(x=>esc(x.type)+' x'+x.count).join(', ')||'clean'}</div>
     <div class="row" style="margin-top:6px">
-      <button class="ghost" onclick="dl('${f.id}')">Download</button>
-      <button class="ghost" onclick="share('${f.id}','public')">Make public link</button>
-      <button class="ghost" onclick="shareTo('${f.id}')">Share with user</button>
+      <button class="ghost" data-cs-file-action="dl" data-cs-file-id="${f.id}">Download</button>
+      <button class="ghost" data-cs-file-action="share" data-cs-file-id="${f.id}">Make public link</button>
+      <button class="ghost" data-cs-file-action="shareTo" data-cs-file-id="${f.id}">Share with user</button>
     </div></div>`).join('')||'<p class="mut">No files yet. Upload one above.</p>';
 }
 async function upload(){
@@ -208,7 +210,7 @@ async function loadDash(){
 async function scan(){
   const r=await api('/api/scan'); if(!r.ok)return;
   $('scan').innerHTML=r.data.map(i=>`<div class="file"><span class="tag ${i.severity}">${i.severity}</span> <b>${esc(i.file)}</b>
-    <div class="mut">${esc(i.issue)}</div>${i.file_id?`<button class="ghost" onclick="fix('${i.file_id}')">Fix: make private</button>`:''}</div>`).join('')||'No issues found.';
+    <div class="mut">${esc(i.issue)}</div>${i.file_id?`<button class="ghost" data-cs-file-action="fix" data-cs-file-id="${i.file_id}">Fix: make private</button>`:''}</div>`).join('')||'No issues found.';
   loadDash();
 }
 async function fix(id){await api('/api/remediate/'+id,'POST'); scan(); loadFiles()}
@@ -216,5 +218,5 @@ async function resetDemo(){await api('/api/reset','POST'); $('scan').textContent
 start();
 </script>
 </body>
-<script src="{{ url_for('static', filename='cloudshield.js') }}"></script>
+<script nonce="{{ cs_nonce }}" src="{{ url_for('static', filename='cloudshield.js') }}"></script>
 </html>

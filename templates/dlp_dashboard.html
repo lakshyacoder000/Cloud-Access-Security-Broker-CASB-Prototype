@@ -2,6 +2,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="{{ url_for('static', filename='cloudshield-security.js') }}"></script>
+
 
 <meta charset="UTF-8">
 <meta name="viewport"
@@ -337,7 +339,7 @@ footer {
     should be used during the demonstration.
 </footer>
 
-<script>
+<script nonce="{{ cs_nonce }}">
 
 function cell(row, value, color) {
     const td = document.createElement("td");

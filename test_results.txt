@@ -54,8 +54,20 @@ test_live_metadata (test_reports.TestReports.test_live_metadata) ... ok
 test_pdf_valid (test_reports.TestReports.test_pdf_valid) ... ok
 test_persistence_unchanged (test_reports.TestReports.test_persistence_unchanged) ... ok
 test_redaction (test_reports.TestReports.test_redaction) ... ok
+test_cookies (test_security.TestSecurityHardening.test_cookies) ... ok
+test_cross_origin (test_security.TestSecurityHardening.test_cross_origin) ... ok
+test_csrf_invalid (test_security.TestSecurityHardening.test_csrf_invalid) ... ok
+test_csrf_missing (test_security.TestSecurityHardening.test_csrf_missing) ... ok
+test_docx_guard (test_security.TestSecurityHardening.test_docx_guard) ... ok
+test_filename_and_visibility (test_security.TestSecurityHardening.test_filename_and_visibility) ... ok
+test_hash (test_security.TestSecurityHardening.test_hash) ... ok
+test_headers (test_security.TestSecurityHardening.test_headers) ... ok
+test_invalid_json (test_security.TestSecurityHardening.test_invalid_json) ... ok
+test_login_rotation (test_security.TestSecurityHardening.test_login_rotation) ... ok
+test_logout (test_security.TestSecurityHardening.test_logout) ... ok
+test_secret_persistence (test_security.TestSecurityHardening.test_secret_persistence) ... ok
 
 ----------------------------------------------------------------------
-Ran 54 tests in 0.279s
+Ran 66 tests in 0.321s
 
 OK

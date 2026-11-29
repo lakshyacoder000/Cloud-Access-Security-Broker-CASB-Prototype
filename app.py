@@ -20,18 +20,14 @@ from flask import Flask, jsonify, render_template, request, session
 from ai_integration import install_ai, record_event
 
 app = Flask(__name__)
-app.secret_key = "casb-capstone-demo-key"  # prototype only
+# Secret key configured by security_hardening before serving requests.
 
 # ----------------------------------------------------------------------------
 # 1. DATA STORES (in-memory; restart par reset ho jayenge)
 # ----------------------------------------------------------------------------
-# NOTE: prototype me plain passwords. Real system me hamesha hash (bcrypt) use hota hai.
-USERS = {
-    "admin":  {"password": "Admin@123",   "role": "admin"},
-    "alice":  {"password": "Alice@2024!", "role": "employee"},
-    "bob":    {"password": "bob123",      "role": "employee"},   # weak password (demo)
-    "vendor": {"password": "Vendor@789",  "role": "external"},   # external contractor
-}
+# Local demonstration credentials only; hashes are not production account provisioning.
+# Demo accounts: salted scrypt hashes; weakness flags retain posture scenario.
+USERS = {'admin': {'role': 'admin', 'password_hash': 'scrypt:32768:8:1$InTQ4TOaMRfivySQ$4909d2817be027d88e625b96fc9126d17814209626101aff31027174d5319fc177f77f3e5520c9c09a312684d868b2bb9e4f8b855843055289751f2a6d93bb52', 'weak_password': False}, 'alice': {'role': 'employee', 'password_hash': 'scrypt:32768:8:1$3tHoDCvyDaLgZxSw$b34a18574d2ec5dddca77ae8bd7b1461cbddba63e23f8d6f3712a3c82601bd313af0de7c7bece482f0d732dfc97c552f8953b330f55590dbdeb3cbe91dcc3e36', 'weak_password': False}, 'bob': {'role': 'employee', 'password_hash': 'scrypt:32768:8:1$8YnlV4KSrVthXFrn$04b3e6230f17908de5f316d1703c39d49a325a4d130a2ecdf61c4f2decd943ed74e4792371d15c0e08c54f99c8d10732422ab5d6d79f73f95631b5141bb62ae0', 'weak_password': True}, 'vendor': {'role': 'external', 'password_hash': 'scrypt:32768:8:1$gXWb7mnEwKpCSlWc$4e6e112dc6b0f0f3021b4433863dcd006d50cd85659fb22142bd33e49f28ca99cdb0286d439a2a8e7010d4cba83ffeb0358758ed097bbe02c607de3a03a77764', 'weak_password': False}}
 
 FILES = {}       # file_id -> dict
 LOGS = []        # audit trail
@@ -185,8 +181,8 @@ def login():
         log(u, "LOGIN", "-", "BLOCKED", "Account locked (brute force)")
         return jsonify(error=f"Account locked for {int(LOCKED[u] - t)}s"), 423
 
-    if u in USERS and USERS[u]["password"] == pw:
-        session["user"] = u
+    if u in USERS and verify_password(USERS[u], pw):
+        security_login(u)
         FAILED.pop(u, None)
         log(u, "LOGIN", "-", "ALLOWED")
         if weak_password(pw):
@@ -206,7 +202,7 @@ def login():
 
 @app.post("/api/logout")
 def logout():
-    session.clear()
+    security_logout()
     return jsonify(ok=True)
 
 
@@ -348,7 +344,7 @@ def scan():
                 issues.append({"severity": "high", "file_id": f["id"], "file": f["name"],
                                "issue": f"Confidential file shared with external user {s}"})
     for name, usr in USERS.items():
-        if weak_password(usr["password"]):
+        if usr["weak_password"]:
             issues.append({"severity": "medium", "file_id": None, "file": f"user:{name}",
                            "issue": "Weak password policy violation"})
     log(current_user(), "POSTURE_SCAN", "-", "ALLOWED", f"{len(issues)} issues")
@@ -382,7 +378,7 @@ def dashboard():
         ("No confidential files shared externally",
          not any(f["label"] == "Confidential" and USERS[s]["role"] == "external"
                  for f in FILES.values() for s in f["shared_with"])),
-        ("All users have strong passwords", not any(weak_password(u["password"]) for u in USERS.values())),
+        ("All users have strong passwords", not any(u["weak_password"] for u in USERS.values())),
         ("Audit logging enabled", True),
         ("No unresolved high-severity alerts", high == 0),
     ]
@@ -427,6 +423,11 @@ def alert(severity, user, message):
         app.logger.exception("Incident persistence failed")
     return result
 # END_CLOUDSHIELD_MILESTONE4
+
+# CLOUDSHIELD_MILESTONE6
+from security_hardening import install_security, verify_password
+security_login, security_logout = install_security(app, USERS, LOCKED, log)
+# END_CLOUDSHIELD_MILESTONE6
 
 seed()
 
