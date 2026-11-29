@@ -24,8 +24,28 @@ test_pan_detection (test_dlp.TestAdvancedDLP.test_pan_detection) ... ok
 test_unsupported_extension (test_dlp.TestAdvancedDLP.test_unsupported_extension) ... ok
 test_valid_credit_card (test_dlp.TestAdvancedDLP.test_valid_credit_card) ... ok
 test_verhoeff_checksum (test_dlp.TestAdvancedDLP.test_verhoeff_checksum) ... ok
+test_admin (test_incidents.TestIncidentAPI.test_admin) ... ok
+test_employee (test_incidents.TestIncidentAPI.test_employee) ... ok
+test_guest (test_incidents.TestIncidentAPI.test_guest) ... ok
+test_mutation (test_incidents.TestIncidentAPI.test_mutation) ... ok
+test_auth (test_incidents.TestIncidentEngine.test_auth) ... ok
+test_creation (test_incidents.TestIncidentEngine.test_creation) ... ok
+test_dlp (test_incidents.TestIncidentEngine.test_dlp) ... ok
+test_filter (test_incidents.TestIncidentEngine.test_filter) ... ok
+test_history (test_incidents.TestIncidentEngine.test_history) ... ok
+test_invalid_transition (test_incidents.TestIncidentEngine.test_invalid_transition) ... ok
+test_investigate (test_incidents.TestIncidentEngine.test_investigate) ... ok
+test_malware (test_incidents.TestIncidentEngine.test_malware) ... ok
+test_note (test_incidents.TestIncidentEngine.test_note) ... ok
+test_notes_required (test_incidents.TestIncidentEngine.test_notes_required) ... ok
+test_persistence (test_incidents.TestIncidentEngine.test_persistence) ... ok
+test_recommendation (test_incidents.TestIncidentEngine.test_recommendation) ... ok
+test_reopen (test_incidents.TestIncidentEngine.test_reopen) ... ok
+test_resolve (test_incidents.TestIncidentEngine.test_resolve) ... ok
+test_summary (test_incidents.TestIncidentEngine.test_summary) ... ok
+test_unique (test_incidents.TestIncidentEngine.test_unique) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 0.193s
+Ran 44 tests in 0.200s
 
 OK

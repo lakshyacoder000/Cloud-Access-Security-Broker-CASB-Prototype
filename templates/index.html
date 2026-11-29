@@ -46,6 +46,8 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-
 .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
 .bar i{display:block;height:100%;background:var(--acc)}
 </style>
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='cloudshield.css') }}">
 </head>
 <body>
 <header>
@@ -214,4 +216,5 @@ async function resetDemo(){await api('/api/reset','POST'); $('scan').textContent
 start();
 </script>
 </body>
+<script src="{{ url_for('static', filename='cloudshield.js') }}"></script>
 </html>

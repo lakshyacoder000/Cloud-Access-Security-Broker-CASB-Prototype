@@ -173,14 +173,17 @@ footer {
     body { padding: 15px; }
 }
 
+
+.hidden { display: none !important; }
+
+.hidden { display: none !important; }
 </style>
 </head>
 
 <body>
 
 <header>
-
-    <div>
+<div>
         <h1>CloudShield AI</h1>
 
         <div class="subtitle">
@@ -192,11 +195,17 @@ footer {
         </p>
     </div>
 
-    <nav style="display:flex; gap:10px; flex-wrap:wrap;">
-    <a href="/">Main CASB Dashboard</a>
-    <a href="/dlp-dashboard">Advanced DLP</a>
+    
+    
 </nav>
-
+<nav style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="/">Security Overview</a>
+    <a href="/ai-dashboard"
+       id="aiLink"
+       class="hidden">
+        AI Threat Intelligence
+    </a>
+</nav>
 </header>
 
 <div class="cards">
@@ -345,17 +354,29 @@ function cell(row, value, color) {
 }
 
 async function checkRole() {
+    const aiLink = document.getElementById("aiLink");
+
+    if (aiLink) {
+        aiLink.classList.add("hidden");
+    }
+
     try {
         const response = await fetch("/api/me");
-        const data = await response.json();
 
-        if (data.role === "admin") {
-            document.getElementById("aiLink")
-                .classList.remove("hidden");
+        if (!response.ok) {
+            return;
         }
 
+        const data = await response.json();
+
+        if (aiLink) {
+            aiLink.classList.toggle(
+                "hidden",
+                data.role !== "admin"
+            );
+        }
     } catch (error) {
-        console.error(error);
+        console.error("Unable to verify current role", error);
     }
 }
 

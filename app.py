@@ -414,6 +414,20 @@ def seed():
     log("system", "SEED", "-", "ALLOWED", "Demo data loaded")
 
 
+
+# CLOUDSHIELD_MILESTONE4
+from incident_integration import install_incidents
+incident_store = install_incidents(app=app,current_user=current_user,admin_required=admin_required,log=log)
+_original_alert = alert
+def alert(severity, user, message):
+    result = _original_alert(severity,user,message)
+    try:
+        incident_store.create(severity,user,message)
+    except Exception:
+        app.logger.exception("Incident persistence failed")
+    return result
+# END_CLOUDSHIELD_MILESTONE4
+
 seed()
 
 install_ai(
