@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+<title>CloudShield AI | Threat Intelligence</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    background: #0b1220;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 32px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+h1 {
+    color: #38bdf8;
+    margin: 0 0 8px;
+}
+
+h2 {
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+a, button {
+    background: #0369a1;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.card, .panel {
+    background: #131e30;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.panel {
+    margin-bottom: 24px;
+    overflow-x: auto;
+}
+
+.label {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.value {
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 680px;
+}
+
+th, td {
+    text-align: left;
+    padding: 15px 10px;
+    border-bottom: 1px solid #263449;
+}
+
+th {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.risk-bar {
+    height: 9px;
+    background: #263449;
+    border-radius: 8px;
+    margin-top: 8px;
+    overflow: hidden;
+    min-width: 100px;
+}
+
+.risk-fill {
+    height: 100%;
+    border-radius: 8px;
+}
+
+.live {
+    color: #22c55e;
+    font-size: 13px;
+}
+
+pre {
+    white-space: pre-wrap;
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+#status {
+    margin-bottom: 18px;
+    color: #94a3b8;
+}
+
+footer {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media(max-width: 600px) {
+    body { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>CloudShield AI</h1>
+        <div class="subtitle">
+            Intelligent Cloud Access Security Broker
+        </div>
+        <p class="live">
+            ● Behavioral Threat Monitoring
+        </p>
+    </div>
+
+    <a href="/">Main CASB Dashboard</a>
+</header>
+
+<div id="status">Connecting to security engine...</div>
+
+<div class="cards">
+
+    <div class="card">
+        <div class="label">Monitored Users</div>
+        <div class="value" id="users">0</div>
+    </div>
+
+    <div class="card">
+        <div class="label">ML Anomalies</div>
+        <div class="value"
+             id="anomalies"
+             style="color:#f59e0b">0</div>
+    </div>
+
+    <div class="card">
+        <div class="label">High-Risk Users</div>
+        <div class="value"
+             id="highRisk"
+             style="color:#ef4444">0</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Detection Algorithm</div>
+        <div class="value" style="font-size:23px">
+            Isolation Forest
+        </div>
+    </div>
+
+</div>
+
+<div class="panel">
+    <h2>User Behavioral Risk Analysis</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Risk Score</th>
+                <th>ML Detection</th>
+                <th>Risk Level</th>
+                <th>Recommended Policy</th>
+                <th>Explainability</th>
+            </tr>
+        </thead>
+
+        <tbody id="riskTable"></tbody>
+    </table>
+</div>
+
+<div class="panel">
+    <h2>Machine Learning Model Evaluation</h2>
+
+    <p class="subtitle">
+        Comparison of existing behavioral rules,
+        Isolation Forest and hybrid detection
+        using synthetic test data.
+    </p>
+
+    <button onclick="evaluateModel()">
+        Run Model Evaluation
+    </button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Approach</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1 Score</th>
+                <th>False Positive Rate</th>
+            </tr>
+        </thead>
+
+        <tbody id="metricsTable"></tbody>
+    </table>
+
+    <pre id="evaluationInfo"></pre>
+</div>
+
+<footer>
+    CloudShield AI — Final Year Capstone Prototype.
+    Activity is evaluated over a rolling 60-second
+    window. Model evaluation uses synthetic data.
+    Risk recommendations supplement mandatory
+    CASB security rules.
+</footer>
+
+<script>
+
+function riskColor(score) {
+    if (score >= 80) return "#ef4444";
+    if (score >= 60) return "#f97316";
+    if (score >= 30) return "#eab308";
+    return "#22c55e";
+}
+
+function cell(row, value, color) {
+    const td = document.createElement("td");
+
+    td.textContent = value;
+
+    if (color) td.style.color = color;
+
+    row.appendChild(td);
+    return td;
+}
+
+async function refresh() {
+    try {
+        const response = await fetch("/api/ai/risk");
+
+        if (!response.ok) {
+            throw new Error(
+                "Admin login required or server unavailable"
+            );
+        }
+
+        const data = await response.json();
+
+        document.getElementById("users")
+            .textContent = data.users.length;
+
+        document.getElementById("anomalies")
+            .textContent = data.anomalies;
+
+        document.getElementById("highRisk")
+            .textContent = data.high_risk_users;
+
+        const table =
+            document.getElementById("riskTable");
+
+        table.replaceChildren();
+
+        data.users.forEach(user => {
+            const row = document.createElement("tr");
+            const color = riskColor(user.risk_score);
+
+            cell(row, user.username);
+            cell(row, user.role);
+
+            const risk = cell(
+                row,
+                user.risk_score + "/100",
+                color
+            );
+
+            const bar = document.createElement("div");
+            bar.className = "risk-bar";
+
+            const fill = document.createElement("div");
+            fill.className = "risk-fill";
+            fill.style.background = color;
+            fill.style.width = user.risk_score + "%";
+
+            bar.appendChild(fill);
+            risk.appendChild(bar);
+
+            cell(
+                row,
+                user.ml.anomaly ? "ANOMALY" : "NORMAL",
+                user.ml.anomaly ? "#ef4444" : "#22c55e"
+            );
+
+            cell(row, user.risk_level, color);
+            cell(row, user.decision, color);
+
+            const reasons = user.reasons.map(
+                r => r.factor + " (+" + r.points + ")"
+            ).join(", ");
+
+            cell(row, reasons || "No risk indicators");
+
+            table.appendChild(row);
+        });
+
+        document.getElementById("status")
+            .textContent =
+                "Last updated: " +
+                new Date().toLocaleTimeString();
+
+    } catch (error) {
+        document.getElementById("status")
+            .textContent = error.message;
+    }
+}
+
+function pct(value) {
+    return (value * 100).toFixed(2) + "%";
+}
+
+async function evaluateModel() {
+    const info =
+        document.getElementById("evaluationInfo");
+
+    try {
+        info.textContent = "Evaluating model...";
+
+        const response =
+            await fetch("/api/ai/evaluation");
+
+        if (!response.ok) {
+            throw new Error("Evaluation failed");
+        }
+
+        const data = await response.json();
+
+        const table =
+            document.getElementById("metricsTable");
+
+        table.replaceChildren();
+
+        const methods = [
+            ["Rule-based",
+             data.existing_behavioral_thresholds],
+            ["Isolation Forest",
+             data.isolation_forest],
+            ["Hybrid",
+             data.hybrid]
+        ];
+
+        methods.forEach(([name, metrics]) => {
+            const row = document.createElement("tr");
+
+            cell(row, name);
+            cell(row, pct(metrics.accuracy));
+            cell(row, pct(metrics.precision));
+            cell(row, pct(metrics.recall));
+            cell(row, pct(metrics.f1_score));
+            cell(row, pct(metrics.false_positive_rate));
+
+            table.appendChild(row);
+        });
+
+        info.textContent =
+            "Training samples: " +
+            data.training_samples +
+            "\nTest samples: " +
+            data.test_samples +
+            "\nDataset: " + data.dataset +
+            "\nIsolation Forest confusion matrix:\n" +
+            JSON.stringify(
+                data.isolation_forest.confusion_matrix
+            );
+
+    } catch (error) {
+        info.textContent = error.message;
+    }
+}
+
+refresh();
+
+setInterval(refresh, 3000);
+
+</script>
+
+</body>
+</html>

@@ -14,6 +14,7 @@ from datetime import datetime
 from functools import wraps
 
 from flask import Flask, jsonify, render_template, request, session
+from ai_integration import install_ai, record_event
 
 app = Flask(__name__)
 app.secret_key = "casb-capstone-demo-key"  # prototype only
@@ -87,14 +88,32 @@ def now():
 
 
 def log(user, action, target, result, detail=""):
-    LOGS.insert(0, {"time": now(), "user": user, "action": action,
-                    "target": target, "result": result, "detail": detail})
+    LOGS.insert(0, {
+        "time": now(),
+        "user": user,
+        "action": action,
+        "target": target,
+        "result": result,
+        "detail": detail
+    })
+
     del LOGS[300:]
+
+    # AI behavioral monitoring
+    if user in USERS:
+        record_event(user, action, result)
 
 
 def alert(severity, user, message):
-    ALERTS.insert(0, {"time": now(), "severity": severity, "user": user, "message": message})
+    ALERTS.insert(0, {
+        "time": now(),
+        "severity": severity,
+        "user": user,
+        "message": message
+    })
+
     del ALERTS[100:]
+
 
 
 # ----------------------------------------------------------------------------
@@ -378,5 +397,15 @@ def seed():
 
 seed()
 
+install_ai(
+    app=app,
+    users=USERS,
+    locked=LOCKED,
+    current_user=current_user,
+    admin_required=admin_required,
+    log=log,
+    alert=alert,
+)
+
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(debug=False, port=5000)
