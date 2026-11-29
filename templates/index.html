@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASB Prototype</title>
+<style>
+:root{--bg:#f3f5f4;--ink:#12263a;--mut:#5d6b78;--card:#fff;--line:#d9e0e4;--acc:#0b6e69;
+--bad:#b42318;--warn:#b7791f;--ok:#1a7f4b;--navy:#12263a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:18px;letter-spacing:.2px}
+header small{color:#9fb4c4;display:block;font-size:12px}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+h2{margin:0 0 10px;font-size:16px}
+input,select,textarea,button{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:70px}
+button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}
+button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+button.danger{background:var(--bad);border-color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px}
+.stat b{font-size:24px;display:block}
+.stat span{color:var(--mut);font-size:12px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid}
+.high,.critical,.BLOCKED,.DENIED{color:var(--bad);border-color:var(--bad)}
+.medium{color:var(--warn);border-color:var(--warn)}
+.low,.ALLOWED{color:var(--ok);border-color:var(--ok)}
+.file{border-top:1px solid var(--line);padding:10px 0}
+.file:first-of-type{border-top:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.alert{border-left:4px solid var(--bad);background:#fff7f6;padding:8px 10px;margin-bottom:6px;border-radius:0 6px 6px 0;font-size:13px}
+.alert.medium{border-color:var(--warn);background:#fffaf0}
+.alert.low{border-color:var(--ok);background:#f4fbf7}
+.alert.medium,.alert.low{color:var(--ink)}
+.msg{margin-top:8px;font-size:14px;min-height:20px}
+.mut{color:var(--mut);font-size:13px}
+.hidden{display:none!important}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>CASB Prototype</h1><small>Cloud Access Security Broker - monitor, control, protect</small></div>
+  <div id="who" class="row hidden"><span id="whoTxt"></span><button class="ghost" onclick="logout()">Logout</button></div>
+</header>
+
+<main>
+<!-- LOGIN -->
+<section id="loginBox" class="card">
+  <h2>Sign in to the cloud</h2>
+  <div class="row">
+    <input id="u" placeholder="username" autocomplete="off">
+    <input id="p" type="password" placeholder="password">
+    <button onclick="login()">Login</button>
+  </div>
+  <p class="mut">Demo users (tap to fill):</p>
+  <div class="row">
+    <button class="ghost" onclick="fill('admin','Admin@123')">admin</button>
+    <button class="ghost" onclick="fill('alice','Alice@2024!')">alice (employee)</button>
+    <button class="ghost" onclick="fill('bob','bob123')">bob (weak password)</button>
+    <button class="ghost" onclick="fill('vendor','Vendor@789')">vendor (external)</button>
+  </div>
+  <div id="loginMsg" class="msg"></div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden" style="display:grid;gap:16px">
+
+  <section class="card">
+    <h2>Upload a file to the cloud</h2>
+    <div class="row" style="margin-bottom:8px">
+      <input id="fname" placeholder="file name" value="notes.txt">
+      <select id="fvis"><option value="private">private</option><option value="internal">internal</option><option value="public">public link</option></select>
+      <button onclick="upload()">Upload</button>
+    </div>
+    <textarea id="fcontent" placeholder="file content"></textarea>
+    <p class="mut">Quick demo files:</p>
+    <div class="row">
+      <button class="ghost" onclick="preset('customers_backup.csv','name,card\nAmit,4111 1111 1111 1111\nSara,5500 0000 0000 0004','public')">Customer cards + public</button>
+      <button class="ghost" onclick="preset('kyc.txt','Aadhaar: 1234 5678 9012  PAN: ABCDE1234F','private')">KYC data (private)</button>
+      <button class="ghost" onclick="preset('config.txt','api_key = sk_live_9f8e7d6c5b','public')">API key + public</button>
+      <button class="ghost" onclick="preset('invoice.exe','MZ...binary','private')">.exe file</button>
+      <button class="ghost" onclick="preset('test.txt','X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*','private')">EICAR malware</button>
+    </div>
+    <div id="upMsg" class="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Files I can access</h2>
+    <div id="files"></div>
+    <div id="fileMsg" class="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Attack simulator</h2>
+    <p class="mut">Ye buttons attacks simulate karte hain taaki CASB ka response dikhe.</p>
+    <div class="row">
+      <button class="danger" onclick="bruteForce()">Brute-force login (on alice)</button>
+      <button class="danger" onclick="massDownload()">Mass download</button>
+    </div>
+    <div id="simMsg" class="msg"></div>
+  </section>
+
+  <!-- ADMIN -->
+  <div id="admin" class="hidden" style="display:grid;gap:16px">
+    <section class="card">
+      <div class="row" style="justify-content:space-between"><h2>Security dashboard</h2>
+        <div class="row"><button class="ghost" onclick="refresh()">Refresh</button><button class="ghost" onclick="resetDemo()">Reset demo</button></div></div>
+      <div class="stats" id="stats"></div>
+    </section>
+    <div class="grid">
+      <section class="card">
+        <h2>Cloud posture scan</h2>
+        <button onclick="scan()">Run scan</button>
+        <div id="scan" class="mut" style="margin-top:10px">Run a scan to find risky settings.</div>
+      </section>
+      <section class="card">
+        <h2>Compliance</h2>
+        <div id="comp"></div>
+      </section>
+    </div>
+    <section class="card"><h2>Alerts</h2><div id="alerts"></div></section>
+    <section class="card"><h2>Audit log</h2><div class="scroll"><table id="logs"></table></div></section>
+  </div>
+</div>
+</main>
+
+<script>
+let ME=null, timer=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(url,method='GET',body){
+  const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  let d={}; try{d=await r.json()}catch(e){}
+  return {ok:r.ok,status:r.status,data:d};
+}
+function say(el,res,okText){ $(el).innerHTML=res.ok?`<span class="tag ALLOWED">ALLOWED</span> ${esc(okText)}`:`<span class="tag BLOCKED">${res.status===429?'BLOCKED':'BLOCKED'}</span> ${esc(res.data.error||'Error')}`; }
+function fill(u,p){$('u').value=u;$('p').value=p}
+function preset(n,c,v){$('fname').value=n;$('fcontent').value=c;$('fvis').value=v}
+
+async function login(){
+  const r=await api('/api/login','POST',{username:$('u').value,password:$('p').value});
+  if(!r.ok){$('loginMsg').innerHTML=`<span class="tag BLOCKED">DENIED</span> ${esc(r.data.error)}`;return}
+  $('loginMsg').textContent=''; start();
+}
+async function logout(){await api('/api/logout','POST');clearInterval(timer);ME=null;
+  $('app').classList.add('hidden');$('who').classList.add('hidden');$('loginBox').classList.remove('hidden')}
+async function start(){
+  const r=await api('/api/me'); if(!r.data.user)return; ME=r.data;
+  $('loginBox').classList.add('hidden');$('app').classList.remove('hidden');$('who').classList.remove('hidden');
+  $('whoTxt').textContent=`${ME.user} (${ME.role})`;
+  $('admin').classList.toggle('hidden',ME.role!=='admin');
+  refresh(); clearInterval(timer); timer=setInterval(()=>{if(ME&&ME.role==='admin')loadDash()},4000);
+}
+async function refresh(){loadFiles(); if(ME&&ME.role==='admin')loadDash()}
+
+async function loadFiles(){
+  const r=await api('/api/files'); if(!r.ok)return;
+  $('files').innerHTML=r.data.map(f=>`<div class="file">
+    <b>${esc(f.name)}</b> <span class="tag ${f.label==='Confidential'?'high':'low'}">${f.label}</span>
+    <span class="tag ${f.visibility==='public'?'medium':'low'}">${f.visibility}</span>
+    <div class="mut">owner: ${esc(f.owner)} | shared with: ${f.shared_with.join(', ')||'-'} | DLP: ${f.findings.map(x=>esc(x.type)+' x'+x.count).join(', ')||'clean'}</div>
+    <div class="row" style="margin-top:6px">
+      <button class="ghost" onclick="dl('${f.id}')">Download</button>
+      <button class="ghost" onclick="share('${f.id}','public')">Make public link</button>
+      <button class="ghost" onclick="shareTo('${f.id}')">Share with user</button>
+    </div></div>`).join('')||'<p class="mut">No files yet. Upload one above.</p>';
+}
+async function upload(){
+  const r=await api('/api/files','POST',{name:$('fname').value,content:$('fcontent').value,visibility:$('fvis').value});
+  say('upMsg',r,'File uploaded'); refresh();
+}
+async function dl(id){const r=await api(`/api/files/${id}/download`); say('fileMsg',r,'Download allowed'); refresh()}
+async function share(id,w){const r=await api(`/api/files/${id}/share`,'POST',{with:w}); say('fileMsg',r,'Shared'); refresh()}
+function shareTo(id){const w=prompt('Share with which user? (alice / bob / vendor / admin)'); if(w)share(id,w)}
+
+async function bruteForce(){
+  let last; for(let i=0;i<4;i++){last=await api('/api/login','POST',{username:'alice',password:'wrong'+i})}
+  $('simMsg').innerHTML=`<span class="tag BLOCKED">BLOCKED</span> ${esc(last.data.error)} - alice locked for 60s`; refresh();
+}
+async function massDownload(){
+  const f=await api('/api/files'); if(!f.data.length)return;
+  let last; for(let i=0;i<7;i++){last=await api(`/api/files/${f.data[0].id}/download`)}
+  say('simMsg',last,'ok'); refresh();
+}
+
+async function loadDash(){
+  const r=await api('/api/dashboard'); if(!r.ok)return; const d=r.data;
+  $('stats').innerHTML=[['Allowed',d.allowed],['Blocked',d.blocked],['Alerts',d.alerts.length],['Files',d.files],['Confidential',d.confidential],['Public links',d.public]]
+    .map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('comp').innerHTML=`<b>${d.compliance.score}% compliant</b><div class="bar"><i style="width:${d.compliance.score}%"></i></div>`+
+    d.compliance.checks.map(c=>`<div><span class="tag ${c.pass?'ALLOWED':'BLOCKED'}">${c.pass?'PASS':'FAIL'}</span> ${esc(c.name)}</div>`).join('');
+  $('alerts').innerHTML=d.alerts.map(a=>`<div class="alert ${a.severity}"><span class="tag ${a.severity}">${a.severity}</span> ${esc(a.time)} - ${esc(a.message)}</div>`).join('')||'<p class="mut">No alerts.</p>';
+  $('logs').innerHTML='<tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Result</th><th>Detail</th></tr>'+
+    d.logs.map(l=>`<tr><td>${l.time}</td><td>${esc(l.user)}</td><td>${l.action}</td><td>${esc(l.target)}</td><td><span class="tag ${l.result}">${l.result}</span></td><td>${esc(l.detail)}</td></tr>`).join('');
+}
+async function scan(){
+  const r=await api('/api/scan'); if(!r.ok)return;
+  $('scan').innerHTML=r.data.map(i=>`<div class="file"><span class="tag ${i.severity}">${i.severity}</span> <b>${esc(i.file)}</b>
+    <div class="mut">${esc(i.issue)}</div>${i.file_id?`<button class="ghost" onclick="fix('${i.file_id}')">Fix: make private</button>`:''}</div>`).join('')||'No issues found.';
+  loadDash();
+}
+async function fix(id){await api('/api/remediate/'+id,'POST'); scan(); loadFiles()}
+async function resetDemo(){await api('/api/reset','POST'); $('scan').textContent='Run a scan to find risky settings.'; refresh()}
+start();
+</script>
+</body>
+</html>
