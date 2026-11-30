@@ -68,6 +68,6 @@ test_logout (test_security.TestSecurityHardening.test_logout) ... ok
 test_secret_persistence (test_security.TestSecurityHardening.test_secret_persistence) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 0.321s
+Ran 66 tests in 0.488s
 
 OK
